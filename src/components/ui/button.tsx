@@ -5,7 +5,7 @@ import { ArrowUpRight } from "./icons";
 type Variant = "primary" | "secondary" | "accent";
 
 const base =
-  "group/btn relative inline-flex h-12 items-center gap-3 overflow-hidden rounded-full pl-6 pr-1.5 text-[15px] font-medium tracking-tight transition-[transform,background-color,color,box-shadow] duration-500 ease-[var(--ease-out-expo)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60";
+  "group/btn relative inline-flex h-12 items-center gap-3 overflow-hidden rounded-full pl-6 pr-1.5 text-[15px] font-medium tracking-tight transition-[transform,translate,scale,background-color,color,box-shadow] duration-500 ease-[var(--ease-out-expo)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60";
 
 const variants: Record<Variant, string> = {
   primary: "bg-inverse text-on-inverse hover:shadow-[0_12px_40px_-12px_var(--line-strong)]",

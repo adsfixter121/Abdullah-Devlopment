@@ -1,6 +1,7 @@
 import { clients } from "@/content/site";
 import { Marquee } from "@/components/ui/marquee";
 import { Sparkle } from "@/components/ui/icons";
+import { BrandLogo } from "@/components/ui/brand";
 
 export function Clients() {
   return (
@@ -12,9 +13,14 @@ export function Clients() {
         <Marquee duration={36} className="w-full">
           {/* Repeat the short list so the loop never shows a gap on wide screens. */}
           {[...clients, ...clients].map((c, i) => (
-            <span key={`${c}-${i}`} className="flex items-center gap-10 px-5 text-[26px] font-semibold tracking-[-0.04em] text-ink/35 transition-colors hover:text-ink">
-              {c}
-              <Sparkle className="size-3 text-accent/60" />
+            <span key={`${c}-${i}`} className="flex items-center gap-12 px-6">
+              {/* Muted by default, full brand colour on hover */}
+              <BrandLogo
+                slug={c}
+                decorative={i >= clients.length}
+                className="h-7 opacity-55 grayscale transition-[filter,opacity] duration-500 hover:opacity-100 hover:grayscale-0"
+              />
+              <Sparkle className="size-3 text-accent/50" />
             </span>
           ))}
         </Marquee>

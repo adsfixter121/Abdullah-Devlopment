@@ -5,7 +5,8 @@ import { useActionState, useState } from "react";
 import { sendContact, type ContactState } from "@/app/actions/contact";
 import { profile, services } from "@/content/site";
 import { cn, ease } from "@/lib/utils";
-import { Eyebrow, serif } from "@/components/ui/section-header";
+import { serif } from "@/components/ui/section-header";
+import { Eyebrow } from "@/components/ui/eyebrow";
 import { SplitText } from "@/components/ui/split-text";
 import { Reveal } from "@/components/ui/reveal";
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,7 @@ function CopyEmail() {
     <button
       type="button"
       onClick={copy}
-      className="group flex w-full items-center justify-between gap-4 rounded-2xl bg-on-inverse/[0.06] p-5 text-left ring-1 ring-on-inverse/10 transition-colors hover:bg-on-inverse/10"
+      className="card-hover group flex w-full items-center justify-between gap-4 rounded-2xl bg-on-inverse/[0.06] p-5 text-left ring-1 ring-on-inverse/10 [--hover-scale:1.02] hover:bg-on-inverse/10"
     >
       <span>
         <span className="block text-[12px] uppercase tracking-[0.14em] text-on-inverse/50">Email</span>
@@ -126,19 +127,19 @@ export function Contact() {
   const v = state.status === "error" ? state.values : undefined;
 
   return (
-    <section id="contact" className="py-24 sm:py-32">
+    <section id="contact" className="py-20 sm:py-24">
       <div className="container-x">
         <div className="overflow-hidden rounded-[36px] bg-inverse text-on-inverse">
           <div className="grid lg:grid-cols-12">
             {/* Left — pitch */}
             <div className="relative flex flex-col p-7 [--muted:rgb(243_241_236/0.6)] sm:p-12 lg:col-span-5 lg:p-14 dark:[--muted:rgb(13_13_12/0.6)]">
               <div aria-hidden className="pointer-events-none absolute -left-24 -top-24 size-80 rounded-full bg-accent/30 blur-[100px]" />
-              <Reveal blur={false} y={12} className="relative">
-                <Eyebrow index="07">Contact</Eyebrow>
-              </Reveal>
+              <Eyebrow className="relative mb-5">
+                Contact
+              </Eyebrow>
               <SplitText
                 segments={["Have a project in", { text: "mind?", className: `${serif} text-accent` }, "Let's talk."]}
-                className="relative mt-6 text-[clamp(2.4rem,5vw,4.25rem)] font-medium leading-[1] tracking-[-0.045em]"
+                className="relative text-[clamp(2.4rem,5vw,4.25rem)] font-medium leading-[1] tracking-[-0.045em]"
               />
               <Reveal delay={0.15} className="relative">
                 <p className="mt-6 max-w-sm text-[17px] leading-relaxed text-on-inverse/65">

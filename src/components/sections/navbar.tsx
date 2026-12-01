@@ -74,7 +74,7 @@ export function Navbar() {
             aria-label="Primary"
             className={cn(
               // Frosted glass: translucent fill + blur/saturate + hairline border + inner top highlight
-              "relative flex h-16 items-center justify-between rounded-full pl-3 pr-2 ring-1 backdrop-blur-2xl backdrop-saturate-[1.8] transition-[background-color,box-shadow,--tw-ring-color] duration-500 sm:pl-5",
+              "relative flex h-16 items-center justify-between rounded-full px-2.5 ring-1 backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow,--tw-ring-color] duration-500",
               "shadow-[inset_0_1px_0_0_rgb(255_255_255/0.45),0_10px_40px_-16px_rgb(0_0_0/0.18)] dark:shadow-[inset_0_1px_0_0_rgb(255_255_255/0.06),0_10px_40px_-16px_rgb(0_0_0/0.6)]",
               scrolled || open
                 ? "bg-surface/70 ring-line-strong dark:bg-surface/60"
@@ -84,9 +84,9 @@ export function Navbar() {
             <a
               href="#top"
               aria-label={`${profile.name} — back to top`}
-              className="flex items-center rounded-full px-1 transition-[transform,opacity] duration-500 ease-[var(--ease-out-expo)] hover:opacity-80 active:scale-[0.97]"
+              className="flex items-center rounded-full transition-[transform,translate,scale,opacity] duration-500 ease-[var(--ease-out-expo)] hover:opacity-80 active:scale-[0.97]"
             >
-              <Logo variant="responsive" preload className="h-11 sm:h-[38px]" />
+              <Logo variant="full" preload className="h-11" />
             </a>
 
             <ul className="hidden items-center lg:flex" onMouseLeave={() => setHovered(null)}>

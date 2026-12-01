@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { ArrowUpRight } from "@/components/ui/icons";
 
@@ -31,6 +31,20 @@ export function BrowserFrame({ url, domain, name, src, onHoverChange, className 
   const ref = useRef<HTMLAnchorElement>(null);
   const [active, setActive] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [dist, setDist] = useState(0);
+
+  // Exact travel distance = rendered capture height − viewport height (kept in sync on resize).
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect;
+      setDist(Math.max(0, Math.round(width * (4200 / 1440) - height)));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // Touch devices: auto-play while the frame sits in the middle of the screen.
   useEffect(() => {
@@ -59,13 +73,13 @@ export function BrowserFrame({ url, domain, name, src, onHoverChange, className 
       onFocus={() => setActive(true)}
       onBlur={() => setActive(false)}
       className={cn(
-        "group/frame relative block overflow-hidden rounded-[22px] bg-surface-2 ring-1 ring-line transition-shadow duration-700 md:cursor-none",
+        "group/frame relative isolate block overflow-hidden rounded-[22px] bg-surface-2 ring-1 ring-line transition-shadow duration-700",
         "shadow-[0_30px_80px_-40px_rgb(0_0_0/0.35)] data-[active=true]:shadow-[0_40px_100px_-40px_rgb(252_85_8/0.35)]",
         className,
       )}
     >
       {/* Window chrome */}
-      <div className="flex h-11 items-center gap-3 border-b border-line bg-surface/70 px-4 backdrop-blur">
+      <div className="flex h-11 items-center gap-3 rounded-t-[inherit] border-b border-line bg-surface px-4">
         <div className="flex gap-1.5" aria-hidden>
           <span className="size-2.5 rounded-full bg-[#ff5f57]" />
           <span className="size-2.5 rounded-full bg-[#febc2e]" />
@@ -83,7 +97,7 @@ export function BrowserFrame({ url, domain, name, src, onHoverChange, className 
       </div>
 
       {/* Viewport */}
-      <div className="relative aspect-[16/10] overflow-hidden bg-white">
+      <div ref={viewportRef} className="relative aspect-[16/10] overflow-hidden rounded-b-[21px] bg-white [clip-path:inset(0_round_0_0_21px_21px)]">
         {/* Skeleton shimmer until the capture decodes */}
         <div
           aria-hidden
@@ -94,11 +108,13 @@ export function BrowserFrame({ url, domain, name, src, onHoverChange, className 
         />
         <div
           className={cn(
-            "absolute inset-x-0 top-0 will-change-transform",
-            // Return: fast. Explore: slow, eased. (transition timing comes from the destination state)
-            "transition-[top,transform] duration-[1200ms] ease-[cubic-bezier(0.65,0,0.35,1)]",
-            "group-data-[active=true]/frame:top-full group-data-[active=true]/frame:-translate-y-full group-data-[active=true]/frame:duration-[9000ms] group-data-[active=true]/frame:ease-[cubic-bezier(0.45,0.05,0.25,1)]",
+            "absolute inset-x-0 top-0 transform-gpu will-change-transform",
+            // Transform-only (GPU) scroll. Return: quick. Explore: slow & eased.
+            // Transition timing is taken from the destination state.
+            "transition-transform duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)]",
+            "group-data-[active=true]/frame:[transform:translate3d(0,calc(var(--scroll-dist,0px)*-1),0)] group-data-[active=true]/frame:duration-[9000ms] group-data-[active=true]/frame:ease-[cubic-bezier(0.45,0.05,0.25,1)]",
           )}
+          style={{ "--scroll-dist": `${dist}px` } as CSSProperties}
         >
           <Image
             src={src}

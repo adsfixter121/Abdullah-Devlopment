@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  AnimatePresence,
   motion,
   useMotionValue,
   useMotionValueEvent,
@@ -16,7 +17,8 @@ import { SectionHeader, serif } from "@/components/ui/section-header";
 import { ButtonLink } from "@/components/ui/button";
 import { ArrowUpRight, Check } from "@/components/ui/icons";
 import { BrowserFrame } from "./browser-frame";
-import { Ecosystem } from "./ecosystem";
+import { BrandMark } from "@/components/ui/brand";
+import { ProductSuite } from "./product-suite";
 
 const total = works.length;
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -41,34 +43,42 @@ const useIsDesktop = () =>
 export function Work() {
   const stackRef = useRef<HTMLDivElement>(null);
   const isDesktop = useIsDesktop();
-  const [hovering, setHovering] = useState(false);
+  const [hovering, setHovering] = useState<string | null>(null);
+  const hoverWork = works.find((w) => w.slug === hovering) ?? null;
   const [current, setCurrent] = useState(0);
 
   const { scrollYProgress } = useScroll({ target: stackRef, offset: ["start start", "end end"] });
+  // Scale/dim are bound 1:1 to scroll. Lenis already smooths the scroll itself — a second
+  // spring here made the (spring-lagged) scale fight the (scroll-locked) sticky position: jitter.
   useMotionValueEvent(scrollYProgress, "change", (v) => setCurrent(Math.min(total - 1, Math.floor(v * total))));
 
   // Cursor-follow pill over live previews.
   const mx = useMotionValue(-200);
   const my = useMotionValue(-200);
-  const sx = useSpring(mx, { stiffness: 500, damping: 40, mass: 0.5 });
-  const sy = useSpring(my, { stiffness: 500, damping: 40, mass: 0.5 });
+  const sx = useSpring(mx, { stiffness: 650, damping: 45, mass: 0.4 });
+  const sy = useSpring(my, { stiffness: 650, damping: 45, mass: 0.4 });
   const onMove = (e: PointerEvent) => {
     mx.set(e.clientX);
     my.set(e.clientY);
   };
 
   return (
-    <section id="work" className="relative py-24 sm:py-32" onPointerMove={onMove}>
+    <section
+      id="work"
+      // overflow-x: clip (not hidden) trims the full-bleed band without creating a scroll container,
+      // so the sticky stacking cards keep working and 100vw never adds a sideways scrollbar.
+      className="relative overflow-x-clip py-20 sm:py-24"
+      onPointerMove={onMove}
+    >
       <div className="container-x">
         <SectionHeader
-          index="02"
           eyebrow="Selected work"
           title={["Products I design,", { text: "live in production.", className: `${serif} text-accent` }]}
           description={`Real products used by real businesses every day — designed end-to-end as Senior Product Designer at ${profile.company.name}.`}
         />
 
         <div className="mt-16">
-          <Ecosystem />
+          <ProductSuite />
         </div>
 
         <div ref={stackRef} className="relative mt-20 lg:mt-28">
@@ -103,19 +113,42 @@ export function Work() {
         </div>
       </div>
 
-      {/* Cursor pill */}
+      {/* Cursor companion: a refined tooltip that trails the (still visible) cursor.
+          Always dark glass — it sits over white site previews in both themes. */}
       <motion.div aria-hidden style={{ x: sx, y: sy }} className="pointer-events-none fixed left-0 top-0 z-50 hidden md:block">
-        <div className="-translate-x-1/2 -translate-y-1/2">
-          <motion.div
-            animate={{ scale: hovering ? 1 : 0, opacity: hovering ? 1 : 0 }}
-            transition={{ type: "spring", stiffness: 400, damping: 28 }}
-            className="grid size-24 place-items-center rounded-full bg-accent text-[13px] font-semibold text-on-accent shadow-[0_10px_40px_-10px_var(--accent)]"
-          >
-            <span className="flex items-center gap-1">
-              Visit live <ArrowUpRight className="size-3.5" />
-            </span>
-          </motion.div>
-        </div>
+        <AnimatePresence>
+          {hoverWork && (
+            <motion.div
+              key="cursor-pill"
+              initial={{ opacity: 0, scale: 0.6, filter: "blur(6px)" }}
+              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+              exit={{ opacity: 0, scale: 0.8, filter: "blur(4px)" }}
+              transition={{ type: "spring", stiffness: 420, damping: 30 }}
+              className="ml-5 mt-5 flex origin-top-left items-center gap-2.5 rounded-full bg-neutral-950/85 py-1.5 pl-1.5 pr-1.5 text-[13px] font-medium text-white shadow-[0_18px_40px_-14px_rgb(0_0_0/0.55)] ring-1 ring-white/10 backdrop-blur-md backdrop-saturate-150"
+            >
+              <span className="grid size-7 place-items-center rounded-full bg-white">
+                <BrandMark slug={hoverWork.slug} className="size-4" />
+              </span>
+              <span className="relative flex h-5 items-center overflow-hidden">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key={hoverWork.slug}
+                    initial={{ y: 14, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: -14, opacity: 0 }}
+                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                    className="whitespace-nowrap"
+                  >
+                    <span className="opacity-60">Open</span> {hoverWork.domain}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
+              <span className="grid size-7 place-items-center rounded-full bg-accent text-on-accent">
+                <ArrowUpRight className="size-3.5" />
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.div>
     </section>
   );
@@ -132,7 +165,7 @@ function WorkCard({
   index: number;
   progress: MotionValue<number>;
   stacked: boolean;
-  onHoverChange: (v: boolean) => void;
+  onHoverChange: (slug: string | null) => void;
 }) {
   // Earlier cards recede (scale + dim) as later ones slide over them.
   const start = i / total;
@@ -147,8 +180,13 @@ function WorkCard({
       style={stacked ? { top: 104 + i * 22 } : undefined}
     >
       <motion.article
-        style={stacked ? { scale, transformOrigin: "50% 0%" } : undefined}
-        className="relative overflow-hidden rounded-[36px] bg-surface p-4 ring-1 ring-line shadow-[0_-24px_60px_-40px_rgb(0_0_0/0.35)] sm:p-6 lg:p-8"
+        style={{
+          ...(stacked ? { scale, transformOrigin: "50% 0%" } : {}),
+          // card-elevated border + highlight, plus an upward shadow that separates stacked cards
+          boxShadow:
+            "inset 0 1px 0 0 var(--card-highlight), 0 0 0 1px var(--line), 0 -24px 60px -40px rgb(0 0 0 / 0.35)",
+        }}
+        className={cn("card-elevated card-hover relative overflow-hidden rounded-[36px] p-4 [--hover-scale:1.01] sm:p-6 lg:p-8", stacked && "transform-gpu will-change-transform [backface-visibility:hidden] [contain:layout_paint]")}
       >
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Copy */}
@@ -162,8 +200,8 @@ function WorkCard({
             </div>
 
             <div className="mt-6 flex items-center gap-3">
-              <span className="grid size-11 place-items-center rounded-2xl bg-accent text-[18px] font-bold text-on-accent">
-                {w.name.charAt(0)}
+              <span className="grid size-12 place-items-center rounded-2xl bg-white shadow-[0_6px_20px_-8px_rgb(0_0_0/0.25)] ring-1 ring-line">
+                <BrandMark slug={w.slug} className="size-7" />
               </span>
               <div>
                 <h3 className="text-[24px] font-semibold leading-none tracking-[-0.03em]">{w.name}</h3>
@@ -212,7 +250,7 @@ function WorkCard({
 
           {/* Live preview */}
           <div className="lg:col-span-7 lg:self-center">
-            <BrowserFrame url={w.url} domain={w.domain} name={w.name} src={w.shot} onHoverChange={onHoverChange} />
+            <BrowserFrame url={w.url} domain={w.domain} name={w.name} src={w.shot} onHoverChange={(v) => onHoverChange(v ? w.slug : null)} />
           </div>
         </div>
 

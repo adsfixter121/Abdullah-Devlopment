@@ -3,7 +3,8 @@
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef } from "react";
 import { process } from "@/content/site";
-import { Eyebrow, serif } from "@/components/ui/section-header";
+import { serif } from "@/components/ui/section-header";
+import { Eyebrow } from "@/components/ui/eyebrow";
 import { SplitText } from "@/components/ui/split-text";
 import { Reveal } from "@/components/ui/reveal";
 
@@ -14,16 +15,16 @@ export function Process() {
   const lineScale = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
   return (
-    <section id="process" className="py-24 sm:py-32">
+    <section id="process" className="py-20 sm:py-24">
       <div className="container-x grid gap-14 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-32">
-            <Reveal blur={false} y={12}>
-              <Eyebrow index="04">Process</Eyebrow>
-            </Reveal>
+            <Eyebrow className="mb-5">
+              Process
+            </Eyebrow>
             <SplitText
               segments={["A proven path from", { text: "fuzzy idea", className: `${serif} text-accent` }, "to shipped product."]}
-              className="mt-6 text-[clamp(2.25rem,4.6vw,4rem)] font-medium leading-[1.02] tracking-[-0.04em]"
+              className="text-[clamp(2.25rem,4.6vw,4rem)] font-medium leading-[1.02] tracking-[-0.04em]"
             />
             <Reveal delay={0.15}>
               <p className="mt-6 max-w-sm text-[17px] leading-relaxed text-muted">

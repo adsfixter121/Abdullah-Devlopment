@@ -45,13 +45,17 @@ export const stats = [
   { value: 12, suffix: "", label: "Countries reached" },
 ] as const;
 
-export const clients = [
-  "AdsFixter",
-  "SiteBari",
-  "SyncBari",
-  "MetaBari",
-  "MailBari",
-] as const;
+/** Official logos pulled from each live site (see public/brand/products). */
+export const brands = {
+  adsfixter: { name: "AdsFixter", ratio: 219 / 32, logo: "/brand/products/adsfixter-logo.svg", logoDark: "/brand/products/adsfixter-logo-white.svg", mark: "/brand/products/adsfixter-mark.svg" },
+  sitebari: { name: "SiteBari", ratio: 300 / 69, logo: "/brand/products/sitebari-logo.png", logoDark: "/brand/products/sitebari-logo-white.png", mark: "/brand/products/sitebari-mark.png" },
+  syncbari: { name: "SyncBari", ratio: 171 / 32, logo: "/brand/products/syncbari-logo.svg", logoDark: "/brand/products/syncbari-logo-white.svg", mark: "/brand/products/syncbari-mark.svg" },
+  metabari: { name: "MetaBari", ratio: 153.9 / 32, logo: "/brand/products/metabari-logo.svg", logoDark: "/brand/products/metabari-logo-white.svg", mark: "/brand/products/metabari-mark.svg" },
+  mailbari: { name: "MailBari", ratio: 800 / 141, logo: "/brand/products/mailbari-logo.svg", logoDark: "/brand/products/mailbari-logo-white.svg", mark: "/brand/products/mailbari-mark.svg" },
+} as const;
+export type BrandSlug = keyof typeof brands;
+
+export const clients: readonly BrandSlug[] = ["adsfixter", "sitebari", "syncbari", "metabari", "mailbari"];
 
 export const services = [
   {
@@ -85,7 +89,7 @@ export const services = [
 ] as const;
 
 export type Work = {
-  slug: string;
+  slug: BrandSlug;
   name: string;
   url: string;
   domain: string;
@@ -165,6 +169,36 @@ export const works: readonly Work[] = [
   },
 ];
 
+export const dribbbleUrl = "https://dribbble.com/abdulla_uiux";
+
+export const shotCategories = ["All", "Dashboard", "Web", "Mobile"] as const;
+export type ShotCategory = (typeof shotCategories)[number];
+
+/** Curated from dribbble.com/abdulla_uiux — images stored locally (1600px). */
+export const shots: ReadonlyArray<{
+  slug: string;
+  title: string;
+  subtitle: string;
+  category: Exclude<ShotCategory, "All">;
+  image: string;
+  width: number;
+  height: number;
+  href: string;
+}> = [
+  { slug: "nexflow-analytics", title: "Nexflow", subtitle: "Dark mode analytics dashboard", category: "Dashboard", image: "/images/shots/nexflow-analytics.jpg", width: 1600, height: 1200, href: "https://dribbble.com/shots/27001457-Nexflow-Dark-Mode-Analytics-Dashboard" },
+  { slug: "mental-health", title: "Mental Health", subtitle: "AI-assisted wellbeing app", category: "Mobile", image: "/images/shots/mental-health.jpg", width: 1600, height: 1200, href: "https://dribbble.com/shots/24892051-Mental-Health-App" },
+  { slug: "fintech-landing", title: "FinTech", subtitle: "Landing page & dashboard", category: "Web", image: "/images/shots/fintech-landing.jpg", width: 1600, height: 1600, href: "https://dribbble.com/shots/26993462-FinTech-Landing-Page-Dashboard-UI" },
+  { slug: "ai-advisor", title: "AI Advisor", subtitle: "SaaS · ChatGPT integration", category: "Dashboard", image: "/images/shots/ai-advisor.jpg", width: 1600, height: 1200, href: "https://dribbble.com/shots/27001497-AI-Advisor-SaaS-ChatGPT-Integration" },
+  { slug: "finance-app", title: "Finance", subtitle: "Mobile banking app", category: "Mobile", image: "/images/shots/finance-app.jpg", width: 1600, height: 1202, href: "https://dribbble.com/shots/21807549-Finance-Mobile-App" },
+  { slug: "foodly", title: "Foodly", subtitle: "Restaurant website", category: "Web", image: "/images/shots/foodly.jpg", width: 1600, height: 1200, href: "https://dribbble.com/shots/26832736-Foodly-Food-Website" },
+  { slug: "music-revenue", title: "Music Artist", subtitle: "Sales & revenue dashboard", category: "Dashboard", image: "/images/shots/music-revenue.jpg", width: 1600, height: 1280, href: "https://dribbble.com/shots/26993474-Music-Artist-Sales-Revenue-Dashboard" },
+  { slug: "event-app", title: "Event Management", subtitle: "Social events app", category: "Mobile", image: "/images/shots/event-app.jpg", width: 1600, height: 1200, href: "https://dribbble.com/shots/22375806-Event-Management-App" },
+  { slug: "ai-robotics", title: "AI Robotics", subtitle: "Product website", category: "Web", image: "/images/shots/ai-robotics.jpg", width: 1600, height: 1200, href: "https://dribbble.com/shots/21786330-Ai-Robotics-website-design" },
+  { slug: "nexflow-campaigns", title: "Nexflow", subtitle: "Campaign management", category: "Dashboard", image: "/images/shots/nexflow-campaigns.jpg", width: 1600, height: 1200, href: "https://dribbble.com/shots/26994689-Nexflow-Campaign-Management-Dashboard" },
+  { slug: "real-estate", title: "Opulence", subtitle: "Real estate app", category: "Mobile", image: "/images/shots/real-estate.jpg", width: 1600, height: 1202, href: "https://dribbble.com/shots/21690109-Real-state-app-design" },
+  { slug: "nft-landing", title: "Busco", subtitle: "NFT marketplace landing", category: "Web", image: "/images/shots/nft-landing.jpg", width: 1600, height: 1200, href: "https://dribbble.com/shots/23537719-NFT-Landing-Page" },
+];
+
 export const process = [
   {
     no: "01",
@@ -192,27 +226,41 @@ export const process = [
   },
 ] as const;
 
-export const experience = [
+export const experience: ReadonlyArray<{
+  period: string;
+  role: string;
+  company: string;
+  url?: string;
+  brand?: BrandSlug;
+  current?: boolean;
+  body: string;
+  tags: readonly string[];
+}> = [
   {
     period: "2024 — Present",
     role: "Senior Product Designer",
     company: "AdsFixter",
     url: "https://adsfixter.com/",
+    brand: "adsfixter",
+    current: true,
     body: "Leading product design across AdsFixter's SaaS suite — SiteBari, SyncBari, MetaBari and MailBari — from research and flows to a shared design system.",
+    tags: ["SaaS suite", "Design system", "Design lead"],
   },
   {
     period: "2022 — 2024",
     role: "Product Designer",
     company: "Brightloop",
     body: "Owned the end-to-end experience of a B2B analytics platform used by 1,200+ companies.",
+    tags: ["B2B", "Analytics", "UX research"],
   },
   {
     period: "2021 — 2022",
     role: "UI/UX Designer",
     company: "Pixelcraft Studio",
     body: "Designed websites and mobile apps for startups across health, education and e-commerce.",
+    tags: ["Web", "Mobile", "Startups"],
   },
-] as const;
+];
 
 export const toolkit = [
   "Figma",
@@ -227,38 +275,39 @@ export const toolkit = [
   "Linear",
 ] as const;
 
+/** Placeholder reviews & portraits (randomuser.me) — replace with real client quotes and photos before launch. */
 export const testimonials = [
   {
-    quote:
-      "Abdullah doesn't just design screens — he shapes the product. Our activation jumped 38% within a quarter of shipping his onboarding redesign.",
+    title: "Activation up 38% in one quarter",
+    quote: "He doesn't just design screens — he shapes the product. His onboarding redesign paid off fast.",
     name: "Sarah Mitchell",
     role: "VP of Product",
     company: "Fintra",
-    initials: "SM",
+    avatar: "/images/avatars/women-44.jpg",
   },
   {
-    quote:
-      "The rare designer who thinks like an engineer. His specs are immaculate and the design system he built cut our UI build time in half.",
+    title: "Specs engineers actually love",
+    quote: "Immaculate handoff and a design system that cut our UI build time in half.",
     name: "Daniel Okafor",
     role: "Engineering Lead",
     company: "Pulse Analytics",
-    initials: "DO",
+    avatar: "/images/avatars/men-32.jpg",
   },
   {
-    quote:
-      "He brought calm and clarity to a chaotic roadmap. Research-led, fast, and incredibly thoughtful about every detail.",
+    title: "Calm, clarity and real speed",
+    quote: "Research-led and incredibly thoughtful. He brought order to a chaotic roadmap.",
     name: "Emma Larsen",
     role: "Founder & CEO",
     company: "Medibook",
-    initials: "EL",
+    avatar: "/images/avatars/women-68.jpg",
   },
   {
-    quote:
-      "Working with Abdullah felt like adding a co-founder to the team. He owned outcomes, not just deliverables.",
+    title: "Like adding a co-founder",
+    quote: "Abdullah owns outcomes, not just deliverables. A genuinely senior design partner.",
     name: "Ryan Chen",
     role: "Head of Design",
     company: "Orbit",
-    initials: "RC",
+    avatar: "/images/avatars/men-75.jpg",
   },
 ] as const;
 

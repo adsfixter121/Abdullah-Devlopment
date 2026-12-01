@@ -11,7 +11,7 @@ const tones = [
 
 export function Insights() {
   return (
-    <section id="insights" className="py-24 sm:py-32">
+    <section id="insights" className="py-20 sm:py-24">
       <div className="container-x">
         <SectionHeader
           eyebrow="Insights"
@@ -21,7 +21,7 @@ export function Insights() {
         <ul className="mt-14 grid gap-6 md:grid-cols-3">
           {insights.map((post, i) => (
             <Reveal as="li" key={post.title} delay={i * 0.08}>
-              <article className="group relative flex h-full flex-col rounded-[28px] bg-surface p-3 ring-1 ring-line transition-shadow duration-500 hover:shadow-[0_30px_60px_-30px_rgb(0_0_0/0.25)]">
+              <article className="group card-elevated card-hover relative flex h-full flex-col rounded-[28px] p-3">
                 <div className={`relative aspect-[16/11] overflow-hidden rounded-[22px] bg-gradient-to-br ${tones[i % tones.length]}`}>
                   <span
                     aria-hidden

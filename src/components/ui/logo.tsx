@@ -27,13 +27,13 @@ export function Logo({ variant = "full", className, preload }: LogoProps) {
   );
   const mark = (
     <span className={cn("relative block h-full", variant === "responsive" && "sm:hidden")}>
-      <Image src={markLight} alt={profile.name} sizes="64px" className="h-full w-auto dark:hidden" />
-      <Image src={markDark} alt={profile.name} sizes="64px" className="hidden h-full w-auto dark:block" />
+      <Image src={markLight} alt={profile.name} preload={preload} sizes="64px" className="h-full w-auto dark:hidden" />
+      <Image src={markDark} alt={profile.name} preload={preload} sizes="64px" className="hidden h-full w-auto dark:block" />
     </span>
   );
 
   return (
-    <span className={cn("inline-flex h-9 items-center", className)}>
+    <span className={cn("inline-flex items-center", /\bh-/.test(className ?? "") ? undefined : "h-9", className)}>
       {variant !== "mark" && full}
       {variant !== "full" && mark}
     </span>

@@ -16,10 +16,9 @@ export function Services() {
   const [active, setActive] = useState(0);
 
   return (
-    <section id="services" className="bg-inverse py-24 text-on-inverse sm:py-32 [--muted:rgb(243_241_236/0.6)] dark:[--muted:rgb(13_13_12/0.6)]">
+    <section id="services" className="bg-inverse py-20 text-on-inverse sm:py-24 [--muted:rgb(243_241_236/0.6)] dark:[--muted:rgb(13_13_12/0.6)]">
       <div className="container-x">
         <SectionHeader
-          index="03"
           eyebrow="Services"
           title={["How I can help", { text: "your product", className: serif }, "grow."]}
           description="Flexible engagements — from a focused sprint to embedding with your team for the long run."
