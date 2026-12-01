@@ -10,8 +10,9 @@ export const profile = {
   experienceYears: 5,
   location: "Dhaka, Bangladesh",
   timezone: "Asia/Dhaka",
-  email: "hello@abdullahalnur.com",
+  email: "abdullah.uiux@gmail.com",
   copyrightYear: 2026,
+  company: { name: "AdsFixter", url: "https://adsfixter.com/" },
   availability: "Available for new projects — Q1 2027",
   portrait: "/images/abdullah.png",
   intro:
@@ -22,7 +23,7 @@ export const profile = {
   ],
   socials: [
     { label: "LinkedIn", href: "https://www.linkedin.com/" },
-    { label: "Dribbble", href: "https://dribbble.com/" },
+    { label: "Dribbble", href: "https://dribbble.com/abdulla_uiux" },
     { label: "Behance", href: "https://www.behance.net/" },
     { label: "X / Twitter", href: "https://x.com/" },
   ],
@@ -45,15 +46,11 @@ export const stats = [
 ] as const;
 
 export const clients = [
-  "Northwind",
-  "Fintra",
-  "Brightloop",
-  "Medibook",
-  "Orbit",
-  "Lumen",
-  "Kinetic",
-  "Vertex",
-  "Hyperion",
+  "AdsFixter",
+  "SiteBari",
+  "SyncBari",
+  "MetaBari",
+  "MailBari",
 ] as const;
 
 export const services = [
@@ -87,65 +84,84 @@ export const services = [
   },
 ] as const;
 
-export type WorkVisual = "fintech" | "dashboard" | "health" | "system";
-
-export const workCategories = ["All", "Fintech", "SaaS", "Mobile", "Design System"] as const;
-export type WorkCategory = (typeof workCategories)[number];
-
-export const works: ReadonlyArray<{
+export type Work = {
   slug: string;
-  title: string;
-  client: string;
-  category: Exclude<WorkCategory, "All">;
-  year: number;
-  role: string;
+  name: string;
+  url: string;
+  domain: string;
+  category: string;
+  /** Hero headline as written on the live product. */
+  tagline: string;
   summary: string;
-  metric: { value: string; label: string };
-  visual: WorkVisual;
-}> = [
+  role: string;
+  scope: readonly string[];
+  features: readonly string[];
+  /** Only figures the product itself publishes. */
+  stat?: { value: string; label: string };
+  /** Full-page capture of the live site (1440 × 4200). */
+  shot: string;
+};
+
+export const works: readonly Work[] = [
   {
-    slug: "fintra",
-    title: "Banking, rebuilt for the next 2M users",
-    client: "Fintra",
-    category: "Fintech",
-    year: 2026,
-    role: "Lead Product Designer",
-    summary: "Redesigned onboarding and money movement for a fast-growing neobank.",
-    metric: { value: "+38%", label: "activation rate" },
-    visual: "fintech",
-  },
-  {
-    slug: "pulse",
-    title: "Analytics that answer questions, not raise them",
-    client: "Pulse Analytics",
-    category: "SaaS",
-    year: 2025,
+    slug: "sitebari",
+    name: "SiteBari",
+    url: "https://sitebari.com/",
+    domain: "sitebari.com",
+    category: "eCommerce Platform",
+    tagline: "Create your store. Automate your growth.",
+    summary:
+      "An all-in-one eCommerce platform for merchants — store setup, products, orders, customers, analytics and landing pages, with local payments and courier sync built in.",
     role: "Senior Product Designer",
-    summary: "A B2B dashboard rethought around jobs-to-be-done and progressive disclosure.",
-    metric: { value: "−42%", label: "time to insight" },
-    visual: "dashboard",
+    scope: ["Product strategy", "Merchant dashboard", "Store builder", "Design system"],
+    features: ["bKash & Nagad payments", "Pathao / Steadfast courier sync", "Real-time sales reports", "Landing page builder"],
+    stat: { value: "1.6K+", label: "stores launched" },
+    shot: "/images/work/sitebari-full.jpg",
   },
   {
-    slug: "medibook",
-    title: "Booking care in under 60 seconds",
-    client: "Medibook",
-    category: "Mobile",
-    year: 2024,
-    role: "Product Designer",
-    summary: "A patient-first booking app for a network of 300+ clinics.",
-    metric: { value: "4.8★", label: "App Store rating" },
-    visual: "health",
+    slug: "syncbari",
+    name: "SyncBari",
+    url: "https://syncbari.com/",
+    domain: "syncbari.com",
+    category: "Agency Operating System",
+    tagline: "The operating system for modern agencies.",
+    summary:
+      "One workspace for agencies to run clients, projects, team, invoices, payments and support — anchored by a unified inbox that pulls every conversation into one place.",
+    role: "Senior Product Designer",
+    scope: ["Information architecture", "Unified inbox", "CRM & projects", "Interaction design"],
+    features: ["Unified multi-channel inbox", "CRM & client management", "Projects & tasks", "Invoices & payments"],
+    stat: { value: "20+", label: "agencies onboard" },
+    shot: "/images/work/syncbari-full.jpg",
   },
   {
-    slug: "orbit",
-    title: "One system, six products, zero drift",
-    client: "Orbit DS",
-    category: "Design System",
-    year: 2024,
-    role: "Design Systems Lead",
-    summary: "A token-driven system unifying a multi-product SaaS suite.",
-    metric: { value: "120+", label: "components shipped" },
-    visual: "system",
+    slug: "metabari",
+    name: "MetaBari",
+    url: "https://metabari.com/",
+    domain: "metabari.com",
+    category: "Ad Agency CRM",
+    tagline: "Manage smarter, scale faster.",
+    summary:
+      "A CRM for agencies that run ads for clients — track spend, manage Meta, Google and TikTok ad accounts, automate top-ups and keep client wallets and billing in one dashboard.",
+    role: "Senior Product Designer",
+    scope: ["Workflow design", "Data-dense dashboards", "Client portal", "Automation UX"],
+    features: ["Automated top-ups", "Approval workflows", "Client wallets & billing", "AI creative pre-check"],
+    stat: { value: "3", label: "ad platforms unified" },
+    shot: "/images/work/metabari-full.jpg",
+  },
+  {
+    slug: "mailbari",
+    name: "MailBari",
+    url: "https://mailbari.com/",
+    domain: "mailbari.com",
+    category: "Business Email Platform",
+    tagline: "Business email for modern teams.",
+    summary:
+      "Secure, professional email hosting on your own domain — a clean webmail experience with spam protection, encryption and daily backups for growing businesses.",
+    role: "Senior Product Designer",
+    scope: ["Webmail UI", "Onboarding", "Marketing site", "Visual identity"],
+    features: ["Custom-domain email", "Spam & threat protection", "End-to-end encryption", "Daily backups"],
+    stat: { value: "99.9%", label: "uptime" },
+    shot: "/images/work/mailbari-full.jpg",
   },
 ];
 
@@ -180,8 +196,9 @@ export const experience = [
   {
     period: "2024 — Present",
     role: "Senior Product Designer",
-    company: "Northwind Labs",
-    body: "Leading design for a fintech product suite. Built the design system and mentor a team of 4 designers.",
+    company: "AdsFixter",
+    url: "https://adsfixter.com/",
+    body: "Leading product design across AdsFixter's SaaS suite — SiteBari, SyncBari, MetaBari and MailBari — from research and flows to a shared design system.",
   },
   {
     period: "2022 — 2024",

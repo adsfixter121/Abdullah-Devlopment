@@ -74,7 +74,19 @@ export function About() {
                     <h3 className="text-[22px] font-medium tracking-[-0.025em] transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-2">
                       {e.role}
                     </h3>
-                    <p className="mt-1 text-[15px] text-accent">{e.company}</p>
+                    {"url" in e ? (
+                      <a
+                        href={e.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1 inline-flex items-center gap-1 text-[15px] text-accent underline-offset-4 hover:underline"
+                      >
+                        {e.company}
+                        <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium no-underline">Current</span>
+                      </a>
+                    ) : (
+                      <p className="mt-1 text-[15px] text-accent">{e.company}</p>
+                    )}
                   </div>
                   <p className="text-[15px] leading-relaxed text-muted sm:col-span-4">{e.body}</p>
               </Reveal>

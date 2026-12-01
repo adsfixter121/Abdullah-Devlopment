@@ -17,7 +17,8 @@ const fadeUp = (delay: number) => ({
   transition: { duration: 1, delay, ease: ease.outExpo },
 });
 
-const avatars = ["SM", "DO", "EL", "RC"];
+// Placeholder client portraits (randomuser.me) — swap for real client photos before launch.
+const avatars = ["women-44", "men-32", "women-68", "men-75"].map((n) => `/images/avatars/${n}.jpg`);
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -72,8 +73,16 @@ export function Hero() {
           />
 
           <motion.p {...fadeUp(0.7)} className="mt-7 max-w-xl text-[18px] leading-relaxed text-muted sm:text-[19px]">
-            Hi, I&apos;m <span className="font-medium text-ink">{profile.name}</span> — a{" "}
-            {profile.role.toLowerCase()} with {profile.experienceYears}+ years of experience. {profile.intro}
+            Hi, I&apos;m <span className="font-medium text-ink">{profile.name}</span> — {profile.role} at{" "}
+            <a
+              href={profile.company.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-ink underline decoration-accent/40 decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+            >
+              {profile.company.name}
+            </a>
+            , with {profile.experienceYears}+ years of experience. {profile.intro}
           </motion.p>
 
           <motion.div {...fadeUp(0.85)} className="mt-10 flex flex-wrap items-center gap-3">
@@ -89,15 +98,27 @@ export function Hero() {
 
           <motion.div {...fadeUp(1)} className="mt-12 flex items-center gap-4">
             <div className="flex -space-x-2.5">
-              {avatars.map((a, i) => (
-                <span
-                  key={a}
-                  className="grid size-10 place-items-center rounded-full text-[12px] font-semibold text-white ring-[3px] ring-bg"
-                  style={{ background: `hsl(${18 + i * 52} 55% ${42 + i * 4}%)` }}
+              {avatars.map((src, i) => (
+                <motion.span
+                  key={src}
+                  initial={{ opacity: 0, scale: 0.4, x: -12 }}
+                  animate={{ opacity: 1, scale: 1, x: 0 }}
+                  transition={{ delay: 1.05 + i * 0.07, type: "spring", stiffness: 380, damping: 22 }}
+                  whileHover={{ y: -4, scale: 1.08, zIndex: 10 }}
+                  className="relative size-10 overflow-hidden rounded-full bg-surface-2 ring-[3px] ring-bg"
                 >
-                  {a}
-                </span>
+                  <Image src={src} alt="" fill sizes="40px" className="object-cover" />
+                </motion.span>
               ))}
+              <motion.span
+                initial={{ opacity: 0, scale: 0.4, x: -12 }}
+                animate={{ opacity: 1, scale: 1, x: 0 }}
+                transition={{ delay: 1.05 + avatars.length * 0.07, type: "spring", stiffness: 380, damping: 22 }}
+                className="relative grid size-10 place-items-center rounded-full bg-accent text-[11px] font-semibold text-on-accent ring-[3px] ring-bg"
+                aria-hidden
+              >
+                35+
+              </motion.span>
             </div>
             <div>
               <div className="flex items-center gap-0.5 text-accent">

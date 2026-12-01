@@ -12,8 +12,8 @@
   --muted: #6b6a64;
   --line: rgb(18 18 16 / 0.1);
   --line-strong: rgb(18 18 16 / 0.18);
-  --accent: #ff5a1f;
-  --accent-soft: rgb(255 90 31 / 0.12);
+  --accent: #fc5508;
+  --accent-soft: rgb(252 85 8 / 0.12);
   --on-accent: #ffffff;
   --inverse: #121210;
   --on-inverse: #f3f1ec;
@@ -29,8 +29,8 @@
   --muted: #8f8d86;
   --line: rgb(242 240 234 / 0.09);
   --line-strong: rgb(242 240 234 / 0.18);
-  --accent: #ff6a33;
-  --accent-soft: rgb(255 106 51 / 0.14);
+  --accent: #ff6419;
+  --accent-soft: rgb(255 100 25 / 0.14);
   --on-accent: #0d0d0c;
   --inverse: #f2f0ea;
   --on-inverse: #0d0d0c;
@@ -66,6 +66,10 @@
     from { transform: translate3d(0, 0, 0); }
     to { transform: translate3d(-50%, 0, 0); }
   }
+  @keyframes shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+  }
   @keyframes pulse-ring {
     0% { transform: scale(1); opacity: 0.6; }
     100% { transform: scale(2.6); opacity: 0; }
@@ -79,6 +83,11 @@ html {
 }
 
 body {
+  /* Decorative glows/marquees bleed past the edges; never allow sideways scroll.
+     `hidden` is the fallback for browsers without `clip` (older Safari). Body overflow
+     propagates to the viewport, so sticky elements keep working. */
+  overflow-x: hidden;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);

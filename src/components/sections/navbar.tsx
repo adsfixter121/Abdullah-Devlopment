@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { navItems, profile } from "@/content/site";
 import { cn, ease } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { Logo } from "@/components/ui/logo";
 import { useLenis } from "@/components/providers/smooth-scroll";
 import { ArrowUpRight } from "@/components/ui/icons";
 
@@ -80,13 +81,12 @@ export function Navbar() {
                 : "bg-surface/30 ring-line dark:bg-surface/25",
             )}
           >
-            <a href="#top" className="group flex items-center gap-2.5" aria-label={`${profile.name} — home`}>
-              <span className="grid size-9 place-items-center rounded-full bg-inverse text-[13px] font-semibold text-on-inverse transition-transform duration-500 group-hover:rotate-[-12deg]">
-                AN
-              </span>
-              <span className="hidden text-[15px] font-semibold tracking-tight sm:block">
-                {profile.name}
-              </span>
+            <a
+              href="#top"
+              aria-label={`${profile.name} — back to top`}
+              className="flex items-center rounded-full px-1 transition-[transform,opacity] duration-500 ease-[var(--ease-out-expo)] hover:opacity-80 active:scale-[0.97]"
+            >
+              <Logo variant="responsive" preload className="h-11 sm:h-[38px]" />
             </a>
 
             <ul className="hidden items-center lg:flex" onMouseLeave={() => setHovered(null)}>

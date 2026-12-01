@@ -7,6 +7,7 @@ import { useLenis } from "@/components/providers/smooth-scroll";
 import { Magnetic } from "@/components/ui/magnetic";
 import { LocalTime } from "@/components/ui/local-time";
 import { ArrowUpRight } from "@/components/ui/icons";
+import { Logo } from "@/components/ui/logo";
 
 export function Footer() {
   const ref = useRef<HTMLElement>(null);
@@ -24,7 +25,10 @@ export function Footer() {
       <div className="container-x">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
-            <p className="max-w-sm text-[clamp(1.5rem,2.6vw,2rem)] font-medium leading-tight tracking-[-0.03em]">
+            <a href="#top" aria-label={`${profile.name} — back to top`} className="inline-block">
+              <Logo className="h-10" />
+            </a>
+            <p className="mt-8 max-w-sm text-[clamp(1.5rem,2.6vw,2rem)] font-medium leading-tight tracking-[-0.03em]">
               Let&apos;s build something people{" "}
               <span className="font-serif italic font-normal text-accent">genuinely</span> love.
             </p>

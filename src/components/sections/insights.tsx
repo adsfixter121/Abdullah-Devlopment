@@ -4,7 +4,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { ArrowUpRight } from "@/components/ui/icons";
 
 const tones = [
-  "from-[#ff5a1f] to-[#ffb38a]",
+  "from-[#fc5508] to-[#ffb38a]",
   "from-[#6d7cff] to-[#c9d6ff]",
   "from-[#2fbf8a] to-[#c8f5e1]",
 ];
