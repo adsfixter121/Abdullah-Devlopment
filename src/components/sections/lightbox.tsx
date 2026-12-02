@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import { AnimatePresence, motion, type PanInfo } from "motion/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import type { shots } from "@/content/site";
-
-type Shot = (typeof shots)[number];
 import { ease } from "@/lib/utils";
 import { useLenis } from "@/components/providers/smooth-scroll";
+import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from "@/components/ui/icons";
+
+type Shot = (typeof shots)[number];
 
 /** Full-screen preview: ← → / swipe to navigate, Esc to close, scroll locked, focus restored. */
 export function Lightbox({
@@ -24,32 +25,35 @@ export function Lightbox({
   onChange: (i: number) => void;
 }) {
   const lenis = useLenis();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const returnFocus = useRef<HTMLElement | null>(null);
   const open = index !== null;
   const total = items.length;
   const go = (d: number) => index !== null && onChange((index + d + total) % total);
 
+  // Focus moves to Close on open, Tab cycles inside the dialog, focus returns to the opener on close.
+  useFocusTrap(dialogRef, open, { initialFocus: closeRef });
+
+  // Keys always see the latest index/callbacks without re-running the open/close effect.
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key === "Escape") onClose();
+    else if (e.key === "ArrowRight") go(1);
+    else if (e.key === "ArrowLeft") go(-1);
+  });
+
+  // Open/close only: lock scroll + listen for keys once per open, not on every next/prev.
   useEffect(() => {
     if (!open) return;
-    returnFocus.current = document.activeElement as HTMLElement;
     lenis?.stop();
     document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") go(1);
-      if (e.key === "ArrowLeft") go(-1);
-    };
-    window.addEventListener("keydown", onKey);
+    const handler = (e: KeyboardEvent) => onKey(e);
+    window.addEventListener("keydown", handler);
     return () => {
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", handler);
       lenis?.start();
       document.body.style.overflow = "";
-      returnFocus.current?.focus();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, index]);
+  }, [open, lenis]);
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     if (info.offset.x < -80 || info.velocity.x < -500) go(1);
@@ -63,6 +67,7 @@ export function Lightbox({
       {s && (
         <motion.div
           key="lightbox"
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-label={`${s.title} preview`}

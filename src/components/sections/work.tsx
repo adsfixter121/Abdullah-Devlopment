@@ -5,6 +5,7 @@ import {
   motion,
   useMotionValue,
   useMotionValueEvent,
+  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -12,7 +13,7 @@ import {
 } from "motion/react";
 import { useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import { profile, works, type Work as WorkItem } from "@/content/site";
-import { cn } from "@/lib/utils";
+import { cn, ease } from "@/lib/utils";
 import { SectionHeader, serif } from "@/components/ui/section-header";
 import { ButtonLink } from "@/components/ui/button";
 import { ArrowUpRight, Check } from "@/components/ui/icons";
@@ -136,7 +137,7 @@ export function Work() {
                     initial={{ y: 14, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
                     exit={{ y: -14, opacity: 0 }}
-                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.3, ease: ease.outExpo }}
                     className="whitespace-nowrap"
                   >
                     <span className="opacity-60">Open</span> {hoverWork.domain}
@@ -172,6 +173,8 @@ function WorkCard({
   const targetScale = 1 - (total - 1 - i) * 0.045;
   const scale = useTransform(progress, [start, 1], [1, targetScale]);
   const dim = useTransform(progress, [start, Math.min(1, start + 1 / total)], [0, i === total - 1 ? 0 : 0.35]);
+  // Scroll-bound scale bypasses MotionConfig reducedMotion; keep cards static when reduced.
+  const reduce = useReducedMotion();
 
   return (
     <div
@@ -181,7 +184,7 @@ function WorkCard({
     >
       <motion.article
         style={{
-          ...(stacked ? { scale, transformOrigin: "50% 0%" } : {}),
+          ...(stacked && !reduce ? { scale, transformOrigin: "50% 0%" } : {}),
           // card-elevated border + highlight, plus an upward shadow that separates stacked cards
           boxShadow:
             "inset 0 1px 0 0 var(--card-highlight), 0 0 0 1px var(--line), 0 -24px 60px -40px rgb(0 0 0 / 0.35)",

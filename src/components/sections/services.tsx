@@ -9,11 +9,15 @@ import { Reveal } from "@/components/ui/reveal";
 import { ArrowUpRight } from "@/components/ui/icons";
 
 /**
- * Interactive service list: hover (desktop) or tap (touch) expands a row.
+ * Interactive service list: click / tap / keyboard focus opens a row (that is
+ * the state `aria-expanded` reports). On mouse devices hovering previews a row
+ * visually; leaving the list returns to the explicitly opened one.
  * One row is always open so the section never looks empty.
  */
 export function Services() {
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(0); // explicit (click / keyboard)
+  const [preview, setPreview] = useState<number | null>(null); // mouse hover, visual only
+  const shown = preview ?? active;
 
   return (
     <section id="services" className="bg-inverse py-20 text-on-inverse sm:py-24 [--muted:rgb(243_241_236/0.6)] dark:[--muted:rgb(13_13_12/0.6)]">
@@ -24,17 +28,20 @@ export function Services() {
           description="Flexible engagements — from a focused sprint to embedding with your team for the long run."
                   />
 
-        <ul className="mt-16 border-t border-on-inverse/15">
+        <ul className="mt-16 border-t border-on-inverse/15" onPointerLeave={() => setPreview(null)}>
           {services.map((s, i) => {
-            const open = active === i;
+            const open = shown === i;
             return (
               <Reveal as="li" key={s.no} delay={i * 0.06} blur={false} className="border-b border-on-inverse/15">
                   <button
                     type="button"
-                    onMouseEnter={() => setActive(i)}
+                    onPointerEnter={(e) => e.pointerType === "mouse" && setPreview(i)}
                     onFocus={() => setActive(i)}
-                    onClick={() => setActive(i)}
-                    aria-expanded={open}
+                    onClick={() => {
+                      setActive(i);
+                      setPreview(null);
+                    }}
+                    aria-expanded={active === i}
                     className="group grid w-full grid-cols-12 items-center gap-4 py-7 text-left sm:py-9"
                   >
                     <span className="col-span-2 font-mono text-[13px] text-on-inverse/50 sm:col-span-1">{s.no}</span>

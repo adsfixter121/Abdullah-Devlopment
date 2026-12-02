@@ -4,16 +4,16 @@ import Image from "next/image";
 import {
   animate,
   motion,
-  useAnimationFrame,
   useInView,
   useMotionValue,
   useReducedMotion,
   useTransform,
   type AnimationPlaybackControls,
 } from "motion/react";
-import { useEffect, useMemo, useRef, useState, type PointerEvent, type WheelEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FocusEvent, type MouseEvent, type PointerEvent, type WheelEvent } from "react";
 import { dribbbleUrl, shotCategories, shots, type ShotCategory } from "@/content/site";
-import { cn } from "@/lib/utils";
+import { cn, ease } from "@/lib/utils";
+import { useFrameLoop } from "@/hooks/use-frame-loop";
 import { SectionHeader, serif } from "@/components/ui/section-header";
 import { ButtonLink } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
@@ -32,6 +32,7 @@ export function Showcase() {
   const [filter, setFilter] = useState<ShotCategory>("All");
   const [open, setOpen] = useState<number | null>(null);
   const [hover, setHover] = useState(false);
+  const [focused, setFocused] = useState(false); // keyboard focus inside the rail
   const [held, setHeld] = useState(false); // user is dragging / just interacted
   const reduce = useReducedMotion();
 
@@ -73,11 +74,11 @@ export function Showcase() {
   const progress = useTransform(x, (v) => Math.min(1, Math.max(0, -v / loopW.current)));
 
   // ── Autoplay ──────────────────────────────────────────────────────────────
-  const paused = reduce || !inView || hover || held || open !== null;
-  useAnimationFrame((_, delta) => {
-    if (paused) return;
+  // The frame loop is only scheduled while playing (and the tab is visible).
+  const paused = reduce || !inView || hover || focused || held || open !== null;
+  useFrameLoop((delta) => {
     x.set(wrap(x.get() - (SPEED * Math.min(delta, 64)) / 1000));
-  });
+  }, !paused);
 
   // Relative glides: spring for arrows, inertia for flings — wrapped every frame.
   const glide = useRef<AnimationPlaybackControls | null>(null);
@@ -105,8 +106,33 @@ export function Showcase() {
     holdThenResume(2200);
   };
 
+  // Keyboard: bring a focused tile fully inside the feathered edges.
+  const onTileFocus = (e: FocusEvent<HTMLButtonElement>) => {
+    const vp = viewportRef.current;
+    const li = e.currentTarget.parentElement;
+    // Only for keyboard focus — a mouse click shouldn't move the tile under the cursor.
+    if (!vp || !li || !e.currentTarget.matches(":focus-visible")) return;
+    const v = vp.getBoundingClientRect();
+    const t = li.getBoundingClientRect();
+    const edge = v.width * 0.03 + 8; // mask feather + breathing room
+    const tileW = t.width - 16; // minus the tile's pr-4 gutter
+    if (t.left >= v.left + edge && t.left + tileW <= v.right - edge) return;
+    glide.current?.stop();
+    // Originals sit in the first copy (offsetLeft < loop width), so this target
+    // is already in the wrapped (-w, 0] range — no wrap jump mid-animation.
+    const target = Math.min(0, Math.max(-loopW.current + 1, edge - li.offsetLeft));
+    glide.current = animate(x, target, { duration: 0.6, ease: ease.outExpo });
+  };
+
   // ── Drag / swipe (mouse + touch via pointer events; vertical page scroll stays native) ──
   const drag = useRef({ down: false, moved: false, last: 0, t: 0, v: 0, id: -1 });
+  // A drag suppresses the click that ends it — but only a pointer click. Keyboard
+  // activation (detail === 0) always opens, and the flag is consumed either way.
+  const onTileClick = (e: MouseEvent<HTMLButtonElement>, i: number) => {
+    const dragged = drag.current.moved && e.detail !== 0;
+    drag.current.moved = false;
+    if (!dragged) setOpen(i);
+  };
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     glide.current?.stop();
     drag.current = { down: true, moved: false, last: e.clientX, t: performance.now(), v: 0, id: e.pointerId };
@@ -222,7 +248,10 @@ export function Showcase() {
           </div>
         </Reveal>
 
-        {/* Rail — contained to the grid like every other section, edges feathered */}
+        {/* Rail — contained to the grid like every other section, edges feathered.
+            The track's pt-4 / pb-14 is headroom for the card-hover lift (-4px + 1.03 scale)
+            and its drop shadow, which overflow-clip would otherwise cut off; the
+            viewport's -mt-4 / -mb-12 cancels that padding so the layout doesn't move. */}
         <Reveal delay={0.15} y={20} className="mt-8">
           <div
             ref={viewportRef}
@@ -233,14 +262,16 @@ export function Showcase() {
             onWheel={onWheel}
             onMouseEnter={() => setHover(true)}
             onMouseLeave={() => setHover(false)}
-            onFocusCapture={() => setHover(true)}
-            onBlurCapture={() => setHover(false)}
+            onFocusCapture={() => setFocused(true)}
+            onBlurCapture={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
+            }}
             role="region"
             aria-roledescription="carousel"
             aria-label="Design gallery — drag or swipe to browse"
-            className="relative select-none overflow-clip [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)] [touch-action:pan-y] md:cursor-grab md:active:cursor-grabbing"
+            className="relative -mt-4 -mb-12 select-none overflow-clip [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)] [touch-action:pan-y] md:cursor-grab md:active:cursor-grabbing"
           >
-            <motion.ul ref={trackRef} style={{ x }} className="flex w-max pb-2 will-change-transform">
+            <motion.ul ref={trackRef} style={{ x }} className="flex w-max pt-4 pb-14 will-change-transform">
               {loop.map((s, k) => {
                 const clone = k >= list.length;
                 const i = k % list.length;
@@ -253,7 +284,8 @@ export function Showcase() {
                     <button
                       type="button"
                       tabIndex={clone ? -1 : 0}
-                      onClick={() => !drag.current.moved && setOpen(i)}
+                      onClick={(e) => onTileClick(e, i)}
+                      onFocus={clone ? undefined : onTileFocus}
                       className="group card-elevated card-hover block w-full overflow-hidden rounded-[22px] p-2 text-left"
                       aria-label={`Open ${s.title} — ${s.subtitle}`}
                     >

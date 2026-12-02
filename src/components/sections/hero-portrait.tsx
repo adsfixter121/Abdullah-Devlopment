@@ -14,6 +14,7 @@ import {
 import { useEffect, useState, type PointerEvent, type ReactNode } from "react";
 import { profile, works } from "@/content/site";
 import { cn, ease } from "@/lib/utils";
+import { entranceDelay } from "@/lib/motion-css";
 import { Sparkle } from "@/components/ui/icons";
 import { BrandMark } from "@/components/ui/brand";
 
@@ -92,6 +93,8 @@ function NowDesigning() {
 }
 
 export function HeroPortrait({ scrollProgress }: { scrollProgress: MotionValue<number> }) {
+  // Style-bound values ignore MotionConfig reducedMotion — gate zoom + tilt explicitly.
+  const reduce = useReducedMotion();
   // Scroll: gentle zoom anchored to the top edge — the head is never cropped.
   const imgScale = useTransform(scrollProgress, [0, 1], [1, 1.08]);
 
@@ -106,7 +109,7 @@ export function HeroPortrait({ scrollProgress }: { scrollProgress: MotionValue<n
   const [hover, setHover] = useState(false);
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse") return;
+    if (e.pointerType !== "mouse" || reduce) return;
     const r = e.currentTarget.getBoundingClientRect();
     px.set((e.clientX - r.left) / r.width);
     py.set((e.clientY - r.top) / r.height);
@@ -144,18 +147,18 @@ export function HeroPortrait({ scrollProgress }: { scrollProgress: MotionValue<n
         <Sparkle className="size-8 motion-safe:animate-[spin_12s_linear_infinite]" />
       </motion.span>
 
-      {/* Card */}
+      {/* Card — entrance is CSS (lift on the wrapper, reveal on the card) so the
+          preloaded portrait paints from first frame without waiting for hydration.
+          The wrapper carries the perspective for the card's pointer tilt. */}
+      <div className="me-lift relative z-10 [perspective:1400px]" style={entranceDelay(0.2)}>
       <motion.div
-        initial={{ opacity: 0, y: 40, clipPath: "inset(10% 10% 10% 10% round 40px)" }}
-        animate={{ opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0% round 32px)" }}
-        transition={{ duration: 1.4, delay: 0.2, ease: ease.outExpo }}
         onPointerMove={onMove}
         onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
         onPointerLeave={onLeave}
-        style={{ rotateX: rotX, rotateY: rotY, transformStyle: "preserve-3d" }}
-        className="relative z-10 aspect-[4/5] overflow-hidden rounded-[32px] bg-surface-2 shadow-[0_40px_100px_-40px_rgb(0_0_0/0.45)] ring-1 ring-line"
+        style={reduce ? { transformStyle: "preserve-3d", ...entranceDelay(0.2) } : { rotateX: rotX, rotateY: rotY, transformStyle: "preserve-3d", ...entranceDelay(0.2) }}
+        className="me-card relative z-10 aspect-[4/5] overflow-hidden rounded-[32px] bg-surface-2 shadow-[0_40px_100px_-40px_rgb(0_0_0/0.45)] ring-1 ring-line"
       >
-        <motion.div style={{ scale: imgScale, transformOrigin: "50% 0%" }} className="absolute inset-0">
+        <motion.div style={reduce ? { transformOrigin: "50% 0%" } : { scale: imgScale, transformOrigin: "50% 0%" }} className="absolute inset-0">
           <Image
             src={profile.portrait}
             alt={`Portrait of ${profile.name}`}
@@ -183,9 +186,10 @@ export function HeroPortrait({ scrollProgress }: { scrollProgress: MotionValue<n
           </p>
         </div>
       </motion.div>
+      </div>
 
       {/* Floating chips */}
-      <FloatChip from="left" delay={1.05} className="-left-4 top-[14%] sm:-left-12" drift={7} period={6}>
+      <FloatChip from="left" delay={1.05} className="left-3 top-[14%] sm:-left-12" drift={7} period={6}>
         <div className="p-4">
           <p className="text-[34px] font-semibold leading-none tracking-[-0.045em]">
             {profile.experienceYears}
@@ -199,7 +203,7 @@ export function HeroPortrait({ scrollProgress }: { scrollProgress: MotionValue<n
         </div>
       </FloatChip>
 
-      <FloatChip from="right" delay={1.2} className="-right-3 top-[48%] sm:-right-10" drift={9} period={7}>
+      <FloatChip from="right" delay={1.2} className="right-3 top-[48%] sm:-right-10" drift={9} period={7}>
         <div className="flex items-center gap-3 py-3 pl-3 pr-4">
           <span className="grid size-10 place-items-center rounded-xl bg-accent text-on-accent">
             <Sparkle className="size-5" />

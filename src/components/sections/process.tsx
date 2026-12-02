@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef } from "react";
 import { process } from "@/content/site";
 import { serif } from "@/components/ui/section-header";
@@ -62,11 +62,13 @@ function Step({
   const start = index / total;
   const active = useTransform(progress, [start - 0.05, start + 0.08], [0, 1]);
   const opacity = useTransform(active, [0, 1], [0.35, 1]);
+  // Scroll-bound fade bypasses MotionConfig reducedMotion: show steps fully when reduced.
+  const reduce = useReducedMotion();
   const dotBg = useTransform(active, (v) => (v > 0.5 ? "var(--accent)" : "var(--surface)"));
   const dotColor = useTransform(active, (v) => (v > 0.5 ? "var(--on-accent)" : "var(--muted)"));
 
   return (
-    <motion.li style={{ opacity }} className="relative pb-16 pl-20 last:pb-0">
+    <motion.li style={reduce ? undefined : { opacity }} className="relative pb-16 pl-20 last:pb-0">
       <motion.span
         style={{ backgroundColor: dotBg, color: dotColor }}
         className="absolute left-0 top-0 grid size-12 place-items-center rounded-full font-mono text-[13px] ring-1 ring-line"

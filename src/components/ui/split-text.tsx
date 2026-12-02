@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import { createElement, type ReactNode } from "react";
 import { cn, ease } from "@/lib/utils";
+import { ENTRANCE_STYLE_HREF, entranceCss, entranceDelay } from "@/lib/motion-css";
 
 type Segment = string | { text: string; className?: string };
 
@@ -15,6 +16,12 @@ type SplitTextProps = {
   stagger?: number;
   /** Animate on mount instead of on scroll into view. */
   immediate?: boolean;
+  /**
+   * Drive the (on-mount) entrance with CSS keyframes instead of JS, so the
+   * text is in the server HTML and animates from first paint. Use for
+   * above-the-fold / LCP text.
+   */
+  cssEntrance?: boolean;
 };
 
 /**
@@ -28,6 +35,7 @@ export function SplitText({
   delay = 0,
   stagger = 0.045,
   immediate = false,
+  cssEntrance = false,
 }: SplitTextProps) {
   const words: Array<{ word: string; className?: string }> = segments.flatMap((seg) => {
     const s = typeof seg === "string" ? { text: seg } : seg;
@@ -37,6 +45,29 @@ export function SplitText({
       .map((word) => ({ word, className: s.className }));
   });
   const fullText = words.map((w) => w.word).join(" ");
+
+  if (cssEntrance) {
+    return createElement(
+      as,
+      { className },
+      <>
+        <style href={ENTRANCE_STYLE_HREF} precedence="default">
+          {entranceCss}
+        </style>
+        <span className="sr-only">{fullText}</span>
+        <span aria-hidden className="inline">
+          {words.map(({ word, className: wc }, i) => (
+            <span key={i} className="inline-flex overflow-hidden pb-[0.08em] -mb-[0.08em] align-bottom">
+              <span className={cn("inline-block me-rise", wc)} style={entranceDelay(delay + i * stagger)}>
+                {word}
+              </span>
+              {i < words.length - 1 && <span>&nbsp;</span>}
+            </span>
+          ))}
+        </span>
+      </>,
+    );
+  }
 
   const trigger = immediate
     ? { animate: "show" as const }

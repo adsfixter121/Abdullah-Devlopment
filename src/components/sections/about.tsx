@@ -372,17 +372,17 @@ export function About() {
                         <h4 className="text-[20px] font-semibold leading-tight tracking-[-0.02em]">{e.role}</h4>
                         <p className="mt-1 flex items-center gap-2 text-[14.5px] text-muted">
                           {e.url ? (
-                            <a href={e.url} target="_blank" rel="noopener noreferrer" className="text-ink underline-offset-4 hover:text-accent hover:underline">
+                            <a href={e.url} target="_blank" rel="noopener noreferrer" className="text-ink underline-offset-4 hover:text-accent-text hover:underline">
                               {e.company}
                             </a>
                           ) : (
                             <span className="text-ink">{e.company}</span>
                           )}
-                          {e.current && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">Current</span>}
+                          {e.current && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent-text">Current</span>}
                         </p>
                       </div>
                     </div>
-                    <span className="rounded-full bg-surface-2 px-3 py-1 font-mono text-[12px] text-muted">{e.period}</span>
+                    <span className="rounded-full bg-surface-2 px-3 py-1 font-mono text-[12px] text-muted-strong">{e.period}</span>
                   </div>
 
                   <p className="mt-5 max-w-2xl text-[15.5px] leading-relaxed text-muted">{e.body}</p>

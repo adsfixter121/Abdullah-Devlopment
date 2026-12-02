@@ -3,6 +3,11 @@
  * Edit content here — components stay presentation-only.
  */
 
+/** Canonical production origin (single source of truth: ./site-url). */
+export { siteUrl } from "./site-url";
+
+const dribbbleProfile = "https://dribbble.com/abdulla_uiux";
+
 export const profile = {
   name: "Abdullah Al Nur",
   firstName: "Abdullah",
@@ -11,6 +16,7 @@ export const profile = {
   location: "Dhaka, Bangladesh",
   timezone: "Asia/Dhaka",
   email: "abdullah.uiux@gmail.com",
+  /** Build-time fallback; the footer swaps in the visitor's current year after hydration. */
   copyrightYear: 2026,
   company: { name: "AdsFixter", url: "https://adsfixter.com/" },
   availability: "Available for new projects — Q1 2027",
@@ -23,7 +29,7 @@ export const profile = {
   ],
   socials: [
     { label: "LinkedIn", href: "https://www.linkedin.com/" },
-    { label: "Dribbble", href: "https://dribbble.com/abdulla_uiux" },
+    { label: "Dribbble", href: dribbbleProfile },
     { label: "Behance", href: "https://www.behance.net/" },
     { label: "X / Twitter", href: "https://x.com/" },
   ],
@@ -169,7 +175,7 @@ export const works: readonly Work[] = [
   },
 ];
 
-export const dribbbleUrl = "https://dribbble.com/abdulla_uiux";
+export const dribbbleUrl = dribbbleProfile;
 
 export const shotCategories = ["All", "Dashboard", "Web", "Mobile"] as const;
 export type ShotCategory = (typeof shotCategories)[number];
@@ -338,23 +344,5 @@ export const faqs = [
   },
 ] as const;
 
-export const insights = [
-  {
-    title: "Designing for trust in fintech onboarding",
-    category: "Product Design",
-    date: "Nov 2026",
-    readTime: "6 min read",
-  },
-  {
-    title: "Design tokens: the contract between design and code",
-    category: "Design Systems",
-    date: "Oct 2026",
-    readTime: "8 min read",
-  },
-  {
-    title: "Motion with purpose: when animation earns its place",
-    category: "Interaction",
-    date: "Sep 2026",
-    readTime: "5 min read",
-  },
-] as const;
+/** Article cards for the Insights section — full content lives in ./insights. */
+export { insights } from "./insights";

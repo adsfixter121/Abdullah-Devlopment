@@ -1,5 +1,3 @@
-"use client";
-
 import { profile, works } from "@/content/site";
 import { Reveal } from "@/components/ui/reveal";
 import { Counter } from "@/components/ui/counter";

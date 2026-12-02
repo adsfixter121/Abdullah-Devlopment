@@ -4,7 +4,8 @@ import Image from "next/image";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { profile } from "@/content/site";
-import { ease } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { ENTRANCE_STYLE_HREF, entranceCss, entranceDelay } from "@/lib/motion-css";
 import { SplitText } from "@/components/ui/split-text";
 import { ButtonLink } from "@/components/ui/button";
 import { Magnetic } from "@/components/ui/magnetic";
@@ -13,10 +14,14 @@ import { Star } from "@/components/ui/icons";
 import { LocalTime } from "@/components/ui/local-time";
 import { HeroPortrait } from "./hero-portrait";
 
-const fadeUp = (delay: number) => ({
-  initial: { opacity: 0, y: 24, filter: "blur(10px)" },
-  animate: { opacity: 1, y: 0, filter: "blur(0px)" },
-  transition: { duration: 1, delay, ease: ease.outExpo },
+/**
+ * Hero entrance runs on CSS keyframes (see lib/motion-css) rather than motion's
+ * `initial`, so the copy is in the server HTML and animates from first paint
+ * instead of waiting for hydration (LCP).
+ */
+const fadeUp = (delay: number, className?: string) => ({
+  className: cn("me-fade-up", className),
+  style: entranceDelay(delay),
 });
 
 // Placeholder client portraits (randomuser.me) — swap for real client photos before launch.
@@ -28,9 +33,14 @@ export function Hero() {
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
   const copyY = useTransform(scrollYProgress, [0, 1], [0, -60]);
   const copyOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0.2]);
+  // MotionConfig's reducedMotion doesn't touch style-bound values — gate them here.
+  const copyStyle = reduce ? undefined : { y: copyY, opacity: copyOpacity };
 
   return (
     <section ref={sectionRef} id="top" className="relative overflow-hidden pt-32 sm:pt-40">
+      <style href={ENTRANCE_STYLE_HREF} precedence="default">
+        {entranceCss}
+      </style>
       {/* Background: fine grid fading out from the top-left + a soft top light. No muddy blobs. */}
       <div
         aria-hidden
@@ -42,28 +52,27 @@ export function Hero() {
       />
 
       <div className="container-x relative grid items-center gap-16 lg:grid-cols-12 lg:gap-10">
-        <motion.div style={{ y: copyY, opacity: copyOpacity }} className="lg:col-span-7">
-          <motion.div
-            {...fadeUp(0.1)}
-            className="inline-flex items-center gap-2.5 rounded-full bg-surface py-1.5 pl-1.5 pr-4 text-[13px] font-medium ring-1 ring-line"
+        <motion.div style={copyStyle} className="lg:col-span-7">
+          <div
+            {...fadeUp(0.1, "inline-flex items-center gap-2.5 rounded-full bg-surface py-1.5 pl-1.5 pr-4 text-[13px] font-medium ring-1 ring-line")}
           >
             <span className="relative flex size-6 items-center justify-center rounded-full bg-accent-soft">
               <span className="absolute size-2 animate-pulse-ring rounded-full bg-accent" />
               <span className="relative size-2 rounded-full bg-accent" />
             </span>
             {profile.availability}
-          </motion.div>
+          </div>
 
           <SplitText
             as="h1"
-            immediate
+            cssEntrance
             delay={0.2}
             stagger={0.06}
             segments={["Designing products", { text: "people love", className: `${serif} text-accent` }, "to use."]}
             className="mt-7 text-[clamp(2.9rem,7.6vw,6.5rem)] font-medium leading-[0.95] tracking-[-0.055em] min-[1800px]:text-[7.75rem]"
           />
 
-          <motion.p {...fadeUp(0.7)} className="mt-7 max-w-xl text-[18px] leading-relaxed text-muted sm:text-[19px] min-[1800px]:max-w-2xl min-[1800px]:text-[21px]">
+          <p {...fadeUp(0.7, "mt-7 max-w-xl text-[18px] leading-relaxed text-muted sm:text-[19px] min-[1800px]:max-w-2xl min-[1800px]:text-[21px]")}>
             Hi, I&apos;m <span className="font-medium text-ink">{profile.name}</span> — {profile.role} at{" "}
             <a
               href={profile.company.url}
@@ -74,9 +83,9 @@ export function Hero() {
               {profile.company.name}
             </a>
             , with {profile.experienceYears}+ years of experience. {profile.intro}
-          </motion.p>
+          </p>
 
-          <motion.div {...fadeUp(0.85)} className="mt-10 flex flex-wrap items-center gap-3">
+          <div {...fadeUp(0.85, "mt-10 flex flex-wrap items-center gap-3")}>
             <Magnetic strength={0.2}>
               <ButtonLink href="#work">View selected work</ButtonLink>
             </Magnetic>
@@ -85,9 +94,9 @@ export function Hero() {
                 Book a call
               </ButtonLink>
             </Magnetic>
-          </motion.div>
+          </div>
 
-          <motion.div {...fadeUp(1)} className="mt-12 flex items-center gap-4">
+          <div {...fadeUp(1, "mt-12 flex items-center gap-4")}>
             <div className="flex -space-x-2.5">
               {avatars.map((src, i) => (
                 <motion.span
@@ -120,7 +129,7 @@ export function Hero() {
               </div>
               <p className="text-[13px] text-muted">Trusted by 35+ teams worldwide</p>
             </div>
-          </motion.div>
+          </div>
         </motion.div>
 
         <div className="lg:col-span-5">
@@ -129,7 +138,7 @@ export function Hero() {
       </div>
 
       {/* Editorial meta bar */}
-      <motion.div {...fadeUp(1.3)} className="container-x relative mt-20 lg:mt-24">
+      <div {...fadeUp(1.3, "container-x relative mt-20 lg:mt-24")}>
         <div className="grid grid-cols-2 items-center gap-4 border-t border-line py-6 text-[13px] text-muted sm:grid-cols-3">
           <p className="flex items-center gap-2">
             <span className="relative flex size-2">
@@ -160,7 +169,7 @@ export function Hero() {
             {profile.role} <span className="text-ink">@ {profile.company.name}</span>
           </p>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

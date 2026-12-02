@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useAnimationFrame, useInView, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { motion, useInView, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import { testimonials } from "@/content/site";
 import { cn } from "@/lib/utils";
+import { useFrameLoop } from "@/hooks/use-frame-loop";
 import { serif } from "@/components/ui/section-header";
 import { Star } from "@/components/ui/icons";
 
@@ -57,26 +58,33 @@ function Card({ t, hidden }: { t: T; hidden?: boolean }) {
 /**
  * One infinitely looping column, driven per-frame with sub-pixel translate3d.
  * `up` drifts bottom → top, `down` drifts top → bottom. Speed eases to zero on
- * hover / off-screen / reduced motion instead of stopping abruptly.
+ * hover instead of stopping abruptly. The frame loop itself is only scheduled
+ * while the wall is on screen, the column is laid out (not display:none on
+ * mobile), the tab is visible and motion isn't reduced.
  */
 function Column({
   items,
   direction,
   start = 0,
   running,
+  enabled,
   className,
 }: {
   items: readonly T[];
   direction: "up" | "down";
   /** Initial offset as a fraction of one loop, so columns don't line up. */
   start?: number;
+  /** Soft pause (hover): speed eases to zero. */
   running: MutableRefObject<boolean>;
+  /** Hard gate: no per-frame work at all when false. */
+  enabled: boolean;
   className?: string;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const loopH = useRef(0);
   const y = useMotionValue(0);
   const speed = useSpring(1, { stiffness: 60, damping: 20 });
+  const [laidOut, setLaidOut] = useState(false);
 
   useEffect(() => {
     const first = trackRef.current?.firstElementChild as HTMLElement | null;
@@ -84,6 +92,7 @@ function Column({
     const measure = () => {
       const prev = loopH.current;
       loopH.current = first.offsetHeight;
+      setLaidOut(loopH.current > 0); // 0 when hidden (e.g. `hidden sm:block`)
       if (!prev) y.set(-loopH.current * start);
     };
     measure();
@@ -92,7 +101,7 @@ function Column({
     return () => ro.disconnect();
   }, [start, y]);
 
-  useAnimationFrame((_, delta) => {
+  useFrameLoop((delta) => {
     speed.set(running.current ? 1 : 0);
     const h = loopH.current;
     const s = speed.get();
@@ -102,7 +111,7 @@ function Column({
     if (next <= -h) next += h; // up: wrap back by one copy
     if (next > 0) next -= h; // down: wrap forward by one copy
     y.set(next);
-  });
+  }, enabled && laidOut);
 
   return (
     // Clip vertically only (side padding keeps a hovered, scaled card uncut).
@@ -129,8 +138,9 @@ export function TestimonialWall() {
   // Read inside the frame loop without re-rendering the columns.
   const running = useRef(true);
   useEffect(() => {
-    running.current = inView && !hover && !reduce;
-  }, [inView, hover, reduce]);
+    running.current = !hover;
+  }, [hover]);
+  const enabled = inView && !reduce;
 
   const colA = testimonials;
   const colB = [testimonials[2], testimonials[3], testimonials[0], testimonials[1]];
@@ -147,8 +157,8 @@ export function TestimonialWall() {
       className="group/wall -mx-3 grid h-[560px] grid-cols-1 gap-4 px-3 [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)] sm:h-[620px] sm:grid-cols-2"
     >
       {/* Left: bottom → top · Right: top → bottom */}
-      <Column items={colA} direction="up" start={0} running={running} />
-      <Column items={colB} direction="down" start={0.45} running={running} className="hidden sm:block" />
+      <Column items={colA} direction="up" start={0} running={running} enabled={enabled} />
+      <Column items={colB} direction="down" start={0.45} running={running} enabled={enabled} className="hidden sm:block" />
     </div>
   );
 }

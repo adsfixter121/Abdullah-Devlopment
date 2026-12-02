@@ -1,8 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useActionState, useState } from "react";
-import { sendContact, type ContactState } from "@/app/actions/contact";
+import { useActionState, useCallback, useRef, useState } from "react";
+import { sendContact, type ContactField, type ContactState } from "@/app/actions/contact";
+import { budgetOptions as budgets, contactLimits } from "@/app/actions/contact-options";
 import { profile, services } from "@/content/site";
 import { cn, ease } from "@/lib/utils";
 import { serif } from "@/components/ui/section-header";
@@ -10,52 +11,13 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { SplitText } from "@/components/ui/split-text";
 import { Reveal } from "@/components/ui/reveal";
 import { Button } from "@/components/ui/button";
-import { Check, Copy } from "@/components/ui/icons";
+import { Check } from "@/components/ui/icons";
+import { CopyEmail } from "@/components/ui/copy-email";
 import { LocalTime } from "@/components/ui/local-time";
 
-const budgets = ["< $5k", "$5k – $15k", "$15k – $30k", "$30k+"] as const;
 const initial: ContactState = { status: "idle" };
-
-function CopyEmail() {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(profile.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      window.location.href = `mailto:${profile.email}`;
-    }
-  };
-  return (
-    <button
-      type="button"
-      onClick={copy}
-      className="card-hover group flex w-full items-center justify-between gap-4 rounded-2xl bg-on-inverse/[0.06] p-5 text-left ring-1 ring-on-inverse/10 [--hover-scale:1.02] hover:bg-on-inverse/10"
-    >
-      <span>
-        <span className="block text-[12px] uppercase tracking-[0.14em] text-on-inverse/50">Email</span>
-        <span className="mt-1 block text-[17px] font-medium sm:text-[19px]">{profile.email}</span>
-      </span>
-      <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-on-inverse/10">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={copied ? "ok" : "copy"}
-            initial={{ scale: 0.4, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.4, opacity: 0 }}
-            transition={{ duration: 0.25 }}
-          >
-            {copied ? <Check className="size-4 text-accent" /> : <Copy className="size-4" />}
-          </motion.span>
-        </AnimatePresence>
-      </span>
-      <span role="status" className="sr-only">
-        {copied ? "Email copied to clipboard" : ""}
-      </span>
-    </button>
-  );
-}
+/** Order in which invalid fields receive focus after a failed submit. */
+const fieldOrder: readonly ContactField[] = ["name", "email", "message"];
 
 function Chip({ name, value, type, defaultChecked }: { name: string; value: string; type: "checkbox" | "radio"; defaultChecked?: boolean }) {
   return (
@@ -90,7 +52,7 @@ function Field({
   return (
     <div className="relative">
       {textarea ? (
-        <textarea id={id} name={name} rows={4} defaultValue={defaultValue} placeholder={rest.placeholder} aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined} className={cn(cls, "resize-none")} />
+        <textarea id={id} name={name} rows={4} defaultValue={defaultValue} placeholder={rest.placeholder} maxLength={rest.maxLength} aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined} className={cn(cls, "resize-none")} />
       ) : (
         <input id={id} name={name} defaultValue={defaultValue} aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined} className={cls} {...rest} />
       )}
@@ -126,6 +88,30 @@ export function Contact() {
   const showSuccess = state.status === "success" && state !== dismissed;
   const v = state.status === "error" ? state.values : undefined;
 
+  // Time-to-submit signal for the server's bot check: stamped once, when the form first mounts.
+  const startedAt = useRef(0);
+  const stampStart = useCallback((el: HTMLInputElement | null) => {
+    if (!el) return;
+    if (!startedAt.current) startedAt.current = Date.now();
+    el.value = String(startedAt.current);
+  }, []);
+
+  // After a failed submit, move focus to the first invalid field. A ref callback (re-created per
+  // state) runs once the new form has mounted — AnimatePresence swaps it in after the exit animation.
+  const focusFirstInvalid = useCallback(
+    (form: HTMLFormElement | null) => {
+      if (!form || state.status !== "error") return;
+      const first = fieldOrder.find((f) => state.errors?.[f]);
+      if (first) form.querySelector<HTMLElement>(`#field-${first}`)?.focus();
+    },
+    [state],
+  );
+
+  const announcement =
+    state.status === "error"
+      ? [state.message, ...fieldOrder.map((f) => state.errors?.[f]).filter(Boolean)].join(" ")
+      : "";
+
   return (
     <section id="contact" className="py-20 sm:py-24">
       <div className="container-x">
@@ -148,7 +134,7 @@ export function Contact() {
               </Reveal>
 
               <div className="relative mt-10 space-y-3 lg:mt-auto lg:pt-12">
-                <CopyEmail />
+                <CopyEmail variant="card" />
                 <div className="flex items-center justify-between rounded-2xl bg-on-inverse/[0.06] p-5 ring-1 ring-on-inverse/10">
                   <span>
                     <span className="block text-[12px] uppercase tracking-[0.14em] text-on-inverse/50">Local time</span>
@@ -161,6 +147,10 @@ export function Contact() {
 
             {/* Right — form (light surface for legibility) */}
             <div className="m-2 rounded-[30px] bg-bg p-6 text-ink sm:p-10 lg:col-span-7 lg:m-3 lg:p-12">
+              {/* Persistent live region: survives the form remount, so errors are always announced. */}
+              <p className="sr-only" role="alert" aria-atomic="true">
+                {announcement}
+              </p>
               <AnimatePresence mode="wait">
                 {showSuccess ? (
                   <motion.div
@@ -193,8 +183,10 @@ export function Contact() {
                 ) : (
                   <motion.form
                     key={`form-${state.status}-${dismissed ? 1 : 0}`}
+                    ref={focusFirstInvalid}
                     action={action}
                     noValidate
+                    aria-describedby="contact-form-status"
                     exit={{ opacity: 0, y: -10 }}
                     className="space-y-9"
                   >
@@ -208,10 +200,10 @@ export function Contact() {
                     </fieldset>
 
                     <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
-                      <Field label="Your name" name="name" autoComplete="name" placeholder="Jane Cooper" defaultValue={v?.name} error={state.errors?.name} />
-                      <Field label="Email address" name="email" type="email" autoComplete="email" placeholder="jane@company.com" defaultValue={v?.email} error={state.errors?.email} />
+                      <Field label="Your name" name="name" autoComplete="name" maxLength={contactLimits.name} aria-required placeholder="Jane Cooper" defaultValue={v?.name} error={state.errors?.name} />
+                      <Field label="Email address" name="email" type="email" autoComplete="email" maxLength={contactLimits.email} aria-required placeholder="jane@company.com" defaultValue={v?.email} error={state.errors?.email} />
                     </div>
-                    <Field textarea label="Tell me about your project" name="message" placeholder="Goals, timeline, links…" defaultValue={v?.message} error={state.errors?.message} />
+                    <Field textarea label="Tell me about your project" name="message" maxLength={contactLimits.message} placeholder="Goals, timeline, links…" defaultValue={v?.message} error={state.errors?.message} />
 
                     <fieldset>
                       <legend className="text-[14px] font-medium text-muted">Project budget</legend>
@@ -222,6 +214,8 @@ export function Contact() {
                       </div>
                     </fieldset>
 
+                    <input type="hidden" name="started_at" ref={stampStart} />
+
                     {/* Honeypot */}
                     <div aria-hidden className="absolute -left-[9999px]">
                       <label>
@@ -230,7 +224,7 @@ export function Contact() {
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                      <p className={cn("text-[13px]", state.status === "error" ? "text-red-500" : "text-muted")} role={state.status === "error" ? "alert" : undefined}>
+                      <p id="contact-form-status" className={cn("text-[13px]", state.status === "error" ? "text-red-500" : "text-muted")}>
                         {state.status === "error" ? state.message : "Your details are never shared."}
                       </p>
                       <Button
